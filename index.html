@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Voicebot — GEN AI Assessment Round 1 (ISDC Vemula Vigneshwar)</title>
+
+<style>
+:root{
+  --bg:#eef1ff;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#6b7280;
+  --primary:#6366f1;
+  --secondary:#3b82f6;
+  --success:#10b981;
+}
+
+/* BASE */
+body{
+  margin:0;
+  padding:30px;
+  background:linear-gradient(180deg,#eef1ff,#e8faff);
+  font-family:Inter,system-ui;
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+}
+
+.wrap{
+  width:100%;
+  max-width:1040px;
+}
+
+.card{
+  background:var(--card);
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 8px 35px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+header{
+  display:flex;
+  gap:18px;
+  align-items:center;
+}
+.logo{
+  width:64px;
+  height:64px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+}
+h1{
+  margin:0;
+  font-size:20px;
+}
+
+/* BUTTONS */
+.btn{
+  border:none;
+  border-radius:10px;
+  padding:10px 16px;
+  font-weight:600;
+  cursor:pointer;
+  font-size:15px;
+}
+.btn.primary{ background:var(--primary); color:#fff; }
+.btn.ghost{ background:#f1f5ff; color:var(--text); border:1px solid #d7dff8; }
+
+/* PANEL */
+.panel{
+  margin-top:20px;
+  display:grid;
+  grid-template-columns:1fr 350px;
+  gap:20px;
+}
+.box{
+  background:#f9fbff;
+  padding:18px;
+  border-radius:14px;
+  border:1px solid #ecf1ff;
+}
+
+/* WAVEFORM */
+#wave{
+  width:100%;
+  height:35px;
+  background:linear-gradient(90deg,var(--secondary),var(--primary));
+  border-radius:8px;
+  margin-top:10px;
+  opacity:0;
+  transition:0.4s;
+  animation:pulse 1s infinite ease-in-out;
+}
+@keyframes pulse{
+  0%{transform:scaleY(1);}
+  50%{transform:scaleY(1.3);}
+  100%{transform:scaleY(1);}
+}
+
+/* INPUT */
+input[type="text"]{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #d4ddf7;
+  font-size:15px;
+}
+
+/* CHIPS */
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.chip{
+  background:#eef3ff;
+  padding:8px 14px;
+  border-radius:20px;
+  border:1px solid #d7e2ff;
+  font-size:14px;
+  cursor:pointer;
+}
+
+/* HISTORY */
+.history{
+  max-height:420px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.h-item{
+  background:#ffffff;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #e8eeff;
+}
+.h-q{ font-weight:600; }
+.h-a{ color:var(--muted); white-space:pre-wrap; }
+
+@media(max-width:900px){
+  .panel{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="card">
+
+<header>
+  <div class="logo"></div>
+  <div>
+    <h1>Voicebot — GEN AI Assessment Round 1 (ISDC Vemula Vigneshwar)</h1>
+    <div class="muted">Voice or type your answers — responses will appear as <b id="displayName">Vemula Vigneshwar</b></div>
+  </div>
+</header>
+
+<div class="panel">
+
+<!-- LEFT -->
+<div>
+  <div class="box">
+
+    <button class="btn primary" id="startBtn">🎤 Start Speaking</button>
+    <button class="btn ghost" id="stopBtn" disabled>Stop</button>
+
+    <div id="status" style="margin-top:10px; font-size:14px; color:var(--muted);">Idle</div>
+    <div id="wave"></div>
+
+    <div id="transcript" style="margin-top:14px; min-height:50px;"></div>
+
+    <input id="manualInput" type="text" placeholder="Type a question…" style="margin-top:12px" />
+    <button class="btn primary" id="askBtn" style="margin-top:10px;">Ask</button>
+
+    <div class="chips" id="chips">
+      <div class="chip">What motivates you the most at work?</div>
+      <div class="chip">Describe a challenge you solved creatively.</div>
+      <div class="chip">What’s your #1 superpower?</div>
+      <div class="chip">What misconception do people have about you?</div>
+      <div class="chip">Describe your ideal work environment.</div>
+      <div class="chip">How do you handle stressful situations?</div>
+      <div class="chip">What should we know about your life story?</div>
+    </div>
+
+  </div>
+
+  <div class="box" style="margin-top:16px;">
+    <b>Live Response</b>
+    <div id="response" style="margin-top:8px; min-height:70px;"></div>
+  </div>
+
+</div>
+
+<!-- RIGHT -->
+<div class="box">
+  <b>Conversation History</b>
+  <div class="history" id="history"></div>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+/* DISPLAY NAME */
+const DISPLAY_NAME = "Vemula Vigneshwar";
+document.getElementById("displayName").textContent = DISPLAY_NAME;
+
+/* ANSWER ENGINE */
+const answers = [
+  { keywords:["motivate","motivation"], answer:"I stay motivated by solving real problems and seeing my work create impact. Meaningful progress pushes me forward." },
+  { keywords:["challenge","creatively"], answer:"I enjoy breaking problems into small experiments and exploring unique angles until a practical solution emerges." },
+  { keywords:["life","story"], answer:"My journey has been shaped by curiosity and a drive to keep learning. Each step taught me to take responsibility and grow consistently." },
+  { keywords:["superpower","strength"], answer:"My biggest strength is adaptability — I learn fast and convert ideas into working prototypes quickly." },
+  { keywords:["misconception"], answer:"Some assume I'm quiet, but I'm reflective — I listen deeply before contributing with clarity." },
+  { keywords:["stress","pressure"], answer:"I handle stressful situations by staying structured, prioritizing tasks, and taking decisions calmly." },
+  { keywords:["environment","ideal"], answer:"I thrive in environments that encourage ownership, creativity, and collaboration." },
+  { keywords:[], answer:"Sorry, I didn't understand. Try another question." }
+];
+
+function findAnswer(text){
+  const t = text.toLowerCase();
+  for(const a of answers){
+    if(a.keywords.some(k=>t.includes(k))) return a.answer;
+  }
+  return answers[answers.length-1].answer;
+}
+
+/* TEXT-TO-SPEECH */
+function speak(text){
+  const u = new SpeechSynthesisUtterance(text);
+  u.pitch = 1;
+  u.rate = 1;
+  speechSynthesis.speak(u);
+}
+
+/* MICROPHONE */
+const recog = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recog.lang = "en-US";
+recog.interimResults = false;
+
+const wave = document.getElementById("wave");
+const statusEl = document.getElementById("status");
+
+document.getElementById("startBtn").onclick = () => {
+  recog.start();
+  wave.style.opacity = 1;
+  statusEl.textContent = "Listening…";
+};
+
+document.getElementById("stopBtn").onclick = () => {
+  recog.stop();
+  wave.style.opacity = 0;
+  statusEl.textContent = "Stopped.";
+};
+
+recog.onresult = (e) => {
+  const text = e.results[0][0].transcript;
+  document.getElementById("transcript").innerText = text;
+
+  const ans = findAnswer(text);
+  document.getElementById("response").innerText = DISPLAY_NAME + ": " + ans;
+
+  addToHistory(text, ans);
+
+  speak(ans);
+};
+
+recog.onend = () => {
+  wave.style.opacity = 0;
+  statusEl.textContent = "Idle";
+};
+
+/* HISTORY */
+const historyBox = document.getElementById("history");
+
+function addToHistory(q, a){
+  const item = document.createElement("div");
+  item.className = "h-item";
+  item.innerHTML = `<div class="h-q">${q}</div><div class="h-a">${a}</div>`;
+  historyBox.prepend(item);
+}
+
+/* ASK IN TEXT */
+document.getElementById("askBtn").onclick = () => {
+  const q = manualInput.value.trim();
+  if(!q) return;
+  const ans = findAnswer(q);
+
+  document.getElementById("response").innerText = DISPLAY_NAME + ": " + ans;
+
+  addToHistory(q, ans);
+  speak(ans);
+};
+
+/* CHIPS CLICK → SPEAK ANSWER */
+document.getElementById("chips").onclick = (e) => {
+  const chip = e.target.closest(".chip");
+  if(!chip) return;
+
+  const q = chip.innerText;
+  manualInput.value = q;
+
+  const ans = findAnswer(q);
+
+  document.getElementById("response").innerText = DISPLAY_NAME + ": " + ans;
+
+  addToHistory(q, ans);
+
+  speak(ans);
+};
+</script>
+
+</body>
+</html>
